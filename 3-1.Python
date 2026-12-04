@@ -1,0 +1,76 @@
+# 통계학입문 과제 2 — 단측 Z-가설검정 (Python 학생용)
+# 이름: Takahashi Haruhi  학번: 2026123242
+
+import numpy as np
+from scipy import stats
+import matplotlib.pyplot as plt
+
+# 상황: 음료의 공칭 평균 용량은 500mL임.
+# 36개 표본의 평균은 496mL이며, 모표준편차는 12mL로 알려져 있음.
+
+# 문제 1. 가설 설정
+# H0: mu = 500
+# H1: mu < 500
+
+mu_0 = 500
+x_bar = 496
+sigma = 12
+n = 36
+alpha = 0.05
+
+# 문제 2. 표준오차 계산
+standard_error = sigma / np.sqrt(n)
+
+# 문제 3. Z-검정통계량 계산
+z_stat = (x_bar - mu_0) / standard_error
+
+# 문제 4. 임계값 계산
+critical_z = stats.norm.ppf(alpha)
+
+# 문제 5. p-value 계산
+p_value = stats.norm.cdf(z_stat)
+
+print('2. 표준오차:', standard_error)
+print('3. Z-검정통계량:', z_stat)
+print('4. 임계값:', critical_z)
+print('5. p-value:', p_value)
+
+# 문제 6. 가설검정 결론
+if p_value < alpha:
+    print('귀무가설을 기각함')
+else:
+    print('귀무가설을 기각하지 못함')
+
+# 문제 7. 그래프 작성
+x = np.linspace(-4, 4, 500)
+y = stats.norm.pdf(x)
+
+plt.plot(x, y, label='Standard normal density')
+
+rejection_x = x[x <= critical_z]
+rejection_y = stats.norm.pdf(rejection_x)
+
+# 왼쪽 기각역 음영 처리
+plt.fill_between(
+    rejection_x,
+    rejection_y,
+    alpha=0.3,
+    label='Rejection region'
+)
+
+# 임계값과 검정통계량 표시
+plt.axvline(critical_z, linestyle='--', label='Critical Z')
+plt.axvline(z_stat, linestyle=':', label='Observed Z')
+
+plt.title('Left-tailed Z test (alpha = 0.05)')
+plt.xlabel('Z')
+plt.ylabel('Density')
+plt.legend()
+plt.grid(alpha=0.3)
+plt.show()
+
+# 문제 8. 결과 설명
+# The sample mean is 496mL.
+# The p-value is smaller than 0.05.
+# Therefore, there is sufficient evidence that
+# the population mean is less than 500mL.
