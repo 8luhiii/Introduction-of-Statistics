@@ -1,0 +1,81 @@
+3-2.R.
+
+
+
+# 통계학입문 과제 2 — 단측 Z-가설검정 (R 학생용)
+# 이름: Takahashi Haruhi  학번: 2026123242
+# base R만 사용함
+
+# [상황]
+# 음료의 공칭 평균 용량은 500mL임.
+# 36개 표본의 평균은 496mL이며, 모표준편차는 12mL로 알려져 있음.
+# 실제 평균이 500mL보다 작은지 유의수준 5%에서 검정함.
+
+# 문제 1. 가설
+# H0: mu = 500  (모평균은 500mL이다)
+# H1: mu < 500  (모평균은 500mL보다 작다)
+
+mu_0 <- 500
+x_bar <- 496
+sigma <- 12
+n <- 36
+alpha <- 0.05
+
+# 문제 2. 표준오차: sigma / sqrt(n)
+standard_error <- sigma / sqrt(n)
+
+# 문제 3. Z-검정통계량
+z_stat <- (x_bar - mu_0) / standard_error
+
+# 문제 4. 왼쪽 단측검정의 임계값
+critical_z <- qnorm(alpha)
+
+# 문제 5. p-value
+p_value <- pnorm(z_stat)
+
+cat('2. 표준오차:', standard_error, '\\n')
+cat('3. Z-검정통계량:', z_stat, '\\n')
+cat('4. 임계값:', critical_z, '\\n')
+cat('5. p-value:', p_value, '\\n')
+
+# 문제 6. if/else로 귀무가설 기각 여부 출력
+if (p_value < alpha) {
+  cat('귀무가설을 기각함\\n')
+} else {
+  cat('귀무가설을 기각하지 못함\\n')
+}
+
+# 문제 7. 표준정규분포 그래프에 왼쪽 기각역과 수직선 표시
+x <- seq(-4, 4, length.out = 500)
+y <- dnorm(x)
+
+plot(x, y, type = 'l', lwd = 2,
+     main = 'Left-tailed Z test (alpha = 0.05)',
+     xlab = 'Z', ylab = 'Density')
+
+# 임계값보다 왼쪽인 영역(기각역)을 회색으로 채움
+reject_x <- x[x <= critical_z]
+reject_y <- dnorm(reject_x)
+polygon(c(reject_x[1], reject_x, tail(reject_x, 1)),
+        c(0, reject_y, 0),
+        col = 'gray80', border = NA)
+
+# 임계값(점선)과 관측된 Z값(점선)을 표시
+abline(v = critical_z, lty = 2, lwd = 2)
+abline(v = z_stat, lty = 3, lwd = 2)
+
+# 회색 영역을 그린 뒤 정규분포 곡선을 다시 표시
+lines(x, y, lwd = 2)
+
+legend('topright',
+       legend = c('표준정규분포', '임계값', '관측된 Z값', '기각역'),
+       lty = c(1, 2, 3, NA),
+       lwd = c(2, 2, 2, NA),
+       pch = c(NA, NA, NA, 15),
+       col = c('black', 'black', 'black', 'gray80'),
+       bty = 'n')
+
+# 문제 8. 결과를 일상적인 언어로 설명
+# 표본평균은 496mL로 기준인 500mL보다 낮았다.
+# p-value(약 0.02275)는 유의수준 0.05보다 작으므로 귀무가설을 기각한다.
+# 따라서 실제 평균 용량은 500mL보다 작다고 판단할 충분한 통계적 근거가 있다.
